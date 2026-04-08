@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import AnimatedBackground from '@/components/AnimatedBackground';
 import GlassCard from '@/components/GlassCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Heart, UserRound, Stethoscope } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { RealCaptcha } from '@/components/auth/RealCaptcha';
 
 const Login = () => {
   const [searchParams] = useSearchParams();
@@ -20,9 +20,14 @@ const Login = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [captchaVerified, setCaptchaVerified] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaVerified) {
+      toast({ title: 'Verification Required', description: 'Please complete the security verification.', variant: 'destructive' });
+      return;
+    }
     const success = login(email, password);
     if (success) {
       navigate(role === 'patient' ? '/patient' : '/doctor');
@@ -33,7 +38,6 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center relative">
-      <AnimatedBackground />
       <div className="relative z-10 w-full max-w-md px-6">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2">
@@ -74,7 +78,9 @@ const Login = () => {
               <Label htmlFor="password">{t('auth.password')}</Label>
               <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
             </div>
-            <Button type="submit" className="w-full">{t('auth.login')}</Button>
+            <RealCaptcha onVerify={setCaptchaVerified} />
+            
+            <Button type="submit" className="w-full" disabled={!captchaVerified}>{t('auth.login')}</Button>
           </form>
 
           <p className="text-sm text-muted-foreground text-center mt-4">

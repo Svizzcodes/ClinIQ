@@ -21,31 +21,31 @@ export const mockDoctors: Doctor[] = [
     id: 'd1', name: 'Dr. Sarah Chen', email: 'doctor@demo.com', role: 'doctor',
     department: 'Cardiology', specialization: 'Interventional Cardiology',
     hospital: 'City General Hospital', experience: 15, rating: 4.8,
-    location: { x: 35, y: 40 }, availableSlots: ['09:00', '10:00', '11:00', '14:00', '15:00'],
+    location: { lat: 28.6139, lng: 77.2090 }, availableSlots: ['09:00', '10:00', '11:00', '14:00', '15:00'],
   },
   {
     id: 'd2', name: 'Dr. James Wilson', email: 'james@demo.com', role: 'doctor',
     department: 'General Medicine', specialization: 'Internal Medicine',
     hospital: 'Metro Health Clinic', experience: 10, rating: 4.5,
-    location: { x: 55, y: 30 }, availableSlots: ['09:30', '10:30', '11:30', '14:30'],
+    location: { lat: 28.5355, lng: 77.3910 }, availableSlots: ['09:30', '10:30', '11:30', '14:30'],
   },
   {
     id: 'd3', name: 'Dr. Anita Desai', email: 'anita@demo.com', role: 'doctor',
     department: 'Orthopedics', specialization: 'Joint Replacement',
     hospital: 'National Medical Center', experience: 20, rating: 4.9,
-    location: { x: 45, y: 60 }, availableSlots: ['08:00', '09:00', '13:00', '14:00'],
+    location: { lat: 28.7041, lng: 77.1025 }, availableSlots: ['08:00', '09:00', '13:00', '14:00'],
   },
   {
     id: 'd4', name: 'Dr. Michael Brown', email: 'michael@demo.com', role: 'doctor',
     department: 'Neurology', specialization: 'Neurophysiology',
     hospital: 'City General Hospital', experience: 12, rating: 4.6,
-    location: { x: 30, y: 55 }, availableSlots: ['10:00', '11:00', '15:00', '16:00'],
+    location: { lat: 28.6139, lng: 77.2090 }, availableSlots: ['10:00', '11:00', '15:00', '16:00'],
   },
   {
     id: 'd5', name: 'Dr. Fatima Khan', email: 'fatima@demo.com', role: 'doctor',
     department: 'Dermatology', specialization: 'Clinical Dermatology',
     hospital: 'Metro Health Clinic', experience: 8, rating: 4.7,
-    location: { x: 65, y: 45 }, availableSlots: ['09:00', '10:00', '14:00', '15:00', '16:00'],
+    location: { lat: 28.5355, lng: 77.3910 }, availableSlots: ['09:00', '10:00', '14:00', '15:00', '16:00'],
   },
 ];
 
@@ -202,11 +202,11 @@ export const mockGuidance: HealthGuidance[] = [
 ];
 
 export const mockHospitals: Hospital[] = [
-  { id: 'h1', name: 'City General Hospital', location: { x: 35, y: 40 }, type: 'hospital' },
-  { id: 'h2', name: 'Metro Health Clinic', location: { x: 55, y: 30 }, type: 'clinic' },
-  { id: 'h3', name: 'National Medical Center', location: { x: 45, y: 60 }, type: 'hospital' },
-  { id: 'h4', name: 'St. Mary Emergency', location: { x: 25, y: 25 }, type: 'hospital' },
-  { id: 'h5', name: 'Central Clinic', location: { x: 70, y: 55 }, type: 'clinic' },
+  { id: 'h1', name: 'City General Hospital', address: '12 Health Avenue', city: 'New Delhi', pincode: '110001', phone: '+91 11 2345 6789', location: { lat: 28.6139, lng: 77.2090 }, type: 'hospital' },
+  { id: 'h2', name: 'Metro Health Clinic', address: '45 Blue Street', city: 'Noida', pincode: '201301', phone: '+91 120 4567 8901', location: { lat: 28.5355, lng: 77.3910 }, type: 'clinic' },
+  { id: 'h3', name: 'National Medical Center', address: '88 Ring Road', city: 'Delhi', pincode: '110024', phone: '+91 11 9876 5432', location: { lat: 28.7041, lng: 77.1025 }, type: 'hospital' },
+  { id: 'h4', name: 'St. Mary Emergency', address: '1 First Cross', city: 'Gurugram', pincode: '122001', phone: '+91 124 3333 4444', location: { lat: 28.4595, lng: 77.0266 }, type: 'hospital' },
+  { id: 'h5', name: 'Central Clinic', address: 'Market Place', city: 'Faridabad', pincode: '121001', phone: '+91 129 5555 6666', location: { lat: 28.4089, lng: 77.3178 }, type: 'clinic' },
 ];
 
 export const reportTypeTodepartment: Record<string, string> = {

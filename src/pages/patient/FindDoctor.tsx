@@ -3,8 +3,9 @@ import { useApp } from '@/contexts/AppContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import GlassCard from '@/components/GlassCard';
-import SimulatedMap from '@/components/SimulatedMap';
+import HospitalMap from '@/components/maps/HospitalMap';
 import { mockDoctors, mockHospitals } from '@/data/mockData';
+import { Hospital } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -20,13 +21,7 @@ const FindDoctor = () => {
   const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
   const [bookingDoctor, setBookingDoctor] = useState<typeof mockDoctors[0] | null>(null);
   const [selectedSlot, setSelectedSlot] = useState('');
-
-  if (!user) return null;
-
-  const mapMarkers = [
-    ...mockDoctors.map(d => ({ id: d.id, x: d.location.x, y: d.location.y, label: d.name, type: 'doctor' as const })),
-    ...mockHospitals.map(h => ({ id: h.id, x: h.location.x, y: h.location.y, label: h.name, type: h.type as 'hospital' | 'clinic' })),
-  ];
+  const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
 
   const handleBook = () => {
     if (!bookingDoctor || !selectedSlot) return;
@@ -53,10 +48,21 @@ const FindDoctor = () => {
         {t('patient.findDoctor')}
       </h1>
 
-      <SimulatedMap markers={mapMarkers} onMarkerClick={setSelectedDoctor} className="h-80" />
+      <HospitalMap 
+        hospitals={mockHospitals} 
+        onSelectHospital={(h) => setSelectedHospital(h)} 
+      />
+
+      {selectedHospital && (
+        <h2 className="text-xl font-semibold mt-8 mb-4">
+          Doctors at {selectedHospital.name}
+        </h2>
+      )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {mockDoctors.map(doc => (
+        {mockDoctors
+          .filter(doc => !selectedHospital || doc.hospital === selectedHospital.name)
+          .map(doc => (
           <GlassCard key={doc.id} hover className={selectedDoctor === doc.id ? 'ring-2 ring-primary' : ''} onClick={() => setSelectedDoctor(doc.id)}>
             <div className="space-y-2">
               <h3 className="font-semibold text-foreground">{doc.name}</h3>

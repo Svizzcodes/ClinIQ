@@ -24,6 +24,7 @@ import DoctorOverview from "./pages/doctor/DoctorOverview";
 import PatientView from "./pages/doctor/PatientView";
 import DoctorInsights from "./pages/doctor/DoctorInsights";
 import NotFound from "./pages/NotFound";
+import LiveBackground from "./components/ui/LiveBackground";
 
 const queryClient = new QueryClient();
 
@@ -37,16 +38,8 @@ const App = () => (
             <Sonner />
 
             {/* 🔥 BACKGROUND WRAPPER ADDED HERE */}
-            <div
-                className="min-h-screen"
-  style={{
-    backgroundImage: "url('/ClinIQbg.png')",
-    backgroundRepeat: "no-repeat",   // ❌ remove repeat
-    backgroundSize: "cover",         // ✅ fill entire screen
-    backgroundPosition: "center",    // ✅ keep it centered
-    backgroundColor: "#eef7f1",
-  }}
-            >
+            <LiveBackground />
+            <div className="relative min-h-screen z-0">
               <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<Landing />} />

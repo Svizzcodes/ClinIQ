@@ -70,6 +70,8 @@ export interface Appointment {
   time: string;
   status: 'upcoming' | 'completed' | 'cancelled';
   reason: string;
+  queueNumber?: number;
+  waitTimeMinutes?: number;
 }
 
 export interface Prescription {
@@ -123,8 +125,72 @@ export interface HealthGuidance {
 export interface Hospital {
   id: string;
   name: string;
-  location: { x: number; y: number };
+  address: string;
+  city: string;
+  pincode: string;
+  phone: string;
+  location: { lat: number; lng: number }; // Replaced x,y for proper mapping
   type: 'hospital' | 'clinic';
 }
 
-export type Language = 'en' | 'hi' | 'es';
+export type Language = 
+  | 'en' // English
+  | 'hi' // Hindi
+  | 'bn' // Bengali
+  | 'te' // Telugu
+  | 'mr' // Marathi
+  | 'ta' // Tamil
+  | 'ur' // Urdu
+  | 'gu' // Gujarati
+  | 'kn' // Kannada
+  | 'or' // Odia
+  | 'ml' // Malayalam
+  | 'pa' // Punjabi
+  | 'as' // Assamese
+  | 'mai' // Maithili
+  | 'sat' // Santali
+  | 'ks' // Kashmiri
+  | 'ne' // Nepali
+  | 'sd' // Sindhi
+  | 'kok' // Konkani
+  | 'doi' // Dogri
+  | 'mni' // Manipuri
+  | 'bho' // Bhojpuri
+  | 'sa'; // Sanskrit
+
+export interface BillItem {
+  id: string;
+  name: string;
+  type: 'medicine' | 'test' | 'consultation';
+  cost: number;
+}
+
+export interface Bill {
+  id: string;
+  patientId: string;
+  doctorId: string;
+  date: string;
+  items: BillItem[];
+  total: number;
+  status: 'paid' | 'pending';
+}
+
+export interface PatientLog {
+  id: string;
+  patientId: string;
+  doctorId: string;
+  date: string;
+  notes: string;
+  progress: 'improving' | 'stable' | 'deteriorating';
+}
+
+export interface VoiceRecordSummary {
+  id: string;
+  appointmentId: string;
+  patientId: string;
+  doctorId: string;
+  date: string;
+  medicalTermsSummary: string; // for doctor
+  laymanTermsSummary: string; // for patient
+  audioUrl?: string; // mocked URL
+}

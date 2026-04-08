@@ -4,6 +4,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { NavLink } from '@/components/NavLink';
 import LanguageToggle from '@/components/LanguageToggle';
+import ThemeToggle from '@/components/ThemeToggle';
+import QueueAlert from '@/components/patient/QueueAlert';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -77,6 +79,7 @@ const PatientLayout = () => {
             </div>
             <div className="flex items-center gap-3">
               <LanguageToggle />
+              <ThemeToggle />
               <Button variant="ghost" size="sm" onClick={() => { logout(); navigate('/'); }}>
                 <LogOut className="h-4 w-4 mr-1" /> {t('auth.logout')}
               </Button>
@@ -87,6 +90,7 @@ const PatientLayout = () => {
           </main>
         </div>
       </div>
+      <QueueAlert />
     </SidebarProvider>
   );
 };
