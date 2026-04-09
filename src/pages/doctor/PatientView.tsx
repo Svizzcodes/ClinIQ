@@ -12,7 +12,7 @@ import { VoiceRecorder } from '@/components/shared/VoiceRecorder';
 import { BillingModule } from '@/components/doctor/BillingModule';
 import { VisitSummaryReport } from '@/components/shared/VisitSummaryReport';
 import { useAuth } from '@/contexts/AuthContext';
-import { Bill, BillItem, PatientLog, VoiceRecordSummary, FollowUp } from '@/types';
+import { Bill, BillItem, PatientLog, VoiceRecordSummary, FollowUp, Report } from '@/types';
 import { Input } from '@/components/ui/input';
 
 const PatientView = () => {
@@ -24,6 +24,7 @@ const PatientView = () => {
   const [activeBill, setActiveBill] = React.useState<Bill | undefined>();
   const [activeLog, setActiveLog] = React.useState<PatientLog | undefined>();
   const [activeVoiceSummary, setActiveVoiceSummary] = React.useState<VoiceRecordSummary | undefined>();
+  const [activeReport, setActiveReport] = React.useState<Report | null>(null);
   
   // Follow Up Management State
   const initialFollowUps = getPatientTimeline(id!).filter(e => e.type === 'followup') as unknown as FollowUp[]; 
@@ -135,7 +136,24 @@ const PatientView = () => {
       </div>
 
       <GlassCard>
-        <h2 className="text-lg font-semibold mb-4">Complete Medical History</h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Patient Reports</h2>
+        {reports.length === 0 ? (
+          <p className="text-muted-foreground text-sm italic">No reports uploaded yet.</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-4 mb-8">
+            {reports.map(r => (
+               <div key={r.id} className="p-4 bg-muted/50 rounded-xl border flex items-center justify-between">
+                 <div>
+                   <p className="font-semibold text-foreground">{r.title}</p>
+                   <p className="text-xs text-muted-foreground">{r.date} • {r.hospital}</p>
+                 </div>
+                 <Button size="sm" variant="outline" onClick={() => setActiveReport(r)}>View Analysis</Button>
+               </div>
+            ))}
+          </div>
+        )}
+
+        <h2 className="text-lg font-semibold mb-4 mt-8 pt-4 border-t">Complete Medical History</h2>
         <HealthTimeline events={timeline} />
       </GlassCard>
 
@@ -153,6 +171,61 @@ const PatientView = () => {
               onClose={() => setShowSummary(false)}
               viewerRole="doctor"
             />
+          </div>
+        </div>
+      )}
+
+      {/* Render Active Medical Report Detail */}
+      {activeReport && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 overflow-y-auto p-4 md:p-10 flex items-start justify-center">
+          <div className="w-full max-w-4xl bg-card text-card-foreground rounded-2xl shadow-xl border overflow-hidden animate-in slide-in-from-bottom-8 p-6 mt-10">
+             <div className="flex justify-between items-center mb-6">
+               <h2 className="text-2xl font-bold">{activeReport.title}</h2>
+               <Button variant="ghost" onClick={() => setActiveReport(null)}>Close</Button>
+             </div>
+             
+             {activeReport.aiSummary?.doctorView && (
+               <div className="mb-6">
+                 <h3 className="text-lg font-semibold mb-2">Clinical Analysis Summary</h3>
+                 <p className="text-muted-foreground mb-4">{activeReport.aiSummary.doctorView.clinicalSummary}</p>
+                 <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="p-4 bg-muted/50 rounded-xl">
+                      <p className="font-medium mb-3">Key Findings</p>
+                      {activeReport.aiSummary.doctorView.keyFindings.map((f, i) => <p key={i} className="text-sm text-muted-foreground mb-1">• {f}</p>)}
+                    </div>
+                    <div className="p-4 bg-destructive/5 rounded-xl border border-destructive/10">
+                      <p className="font-medium text-destructive mb-3">Abnormal Values</p>
+                      {activeReport.aiSummary.doctorView.abnormalValues.map((v, i) => <p key={i} className="text-sm text-destructive/80 mb-1">⚠ {v}</p>)}
+                    </div>
+                 </div>
+               </div>
+             )}
+
+             <h3 className="text-lg font-semibold mb-3">Detailed Parameters</h3>
+             <table className="w-full text-sm text-left border rounded-lg overflow-hidden">
+               <thead className="bg-muted text-muted-foreground">
+                 <tr>
+                   <th className="px-4 py-3">Parameter</th>
+                   <th className="px-4 py-3">Value</th>
+                   <th className="px-4 py-3">Normal Range</th>
+                   <th className="px-4 py-3">Status</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {activeReport.results.map((res, i) => (
+                   <tr key={i} className="border-b last:border-0 hover:bg-muted/30">
+                     <td className="px-4 py-3 font-medium">{res.parameter}</td>
+                     <td className="px-4 py-3 font-mono">{res.value}</td>
+                     <td className="px-4 py-3 text-muted-foreground">{res.normalRange}</td>
+                     <td className="px-4 py-3">
+                       <span className={`px-2 py-1 rounded text-xs font-bold capitalize ${res.status === 'normal' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : res.status === 'critical' ? 'bg-red-500 text-white' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}`}>
+                         {res.status}
+                       </span>
+                     </td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
           </div>
         </div>
       )}

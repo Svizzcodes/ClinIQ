@@ -7,7 +7,7 @@ interface AuthContextType {
   patient: Patient | null;
   doctor: Doctor | null;
   login: (email: string, password: string) => boolean;
-  signup: (name: string, email: string, password: string, role: UserRole) => boolean;
+  signup: (name: string, email: string, password: string, role: UserRole, extraData?: any) => boolean;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -43,9 +43,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return false;
   };
 
-  const signup = (name: string, email: string, _password: string, role: UserRole): boolean => {
+  const signup = (name: string, email: string, _password: string, role: UserRole, extraData?: any): boolean => {
     const base = role === 'patient' ? mockPatients[0] : mockDoctors[0];
-    const newUser = { ...base, name, email, id: `${role[0]}_${Date.now()}` };
+    const newUser = { ...base, name, email, id: `${role[0]}_${Date.now()}`, ...extraData };
     setUser(newUser as User);
     localStorage.setItem('cliniq_user', JSON.stringify(newUser));
     return true;

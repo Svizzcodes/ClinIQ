@@ -106,10 +106,16 @@ const Emergency = () => {
                 <div className="flex-1">
                   <h3 className="font-semibold text-foreground">{h.name}</h3>
                   <p className="text-sm text-destructive font-bold">{distMins} Mins away</p>
+                  <p className="text-xs text-muted-foreground mt-1">{h.address}, {h.pincode}</p>
                 </div>
-                <Button size="sm" variant="default" className="bg-destructive hover:bg-destructive/90" onClick={() => window.open(`https://maps.google.com/?q=${h.location.lat},${h.location.lng}`)}>
-                  <MapPin className="h-4 w-4 mr-1" /> Route
-                </Button>
+                <div className="flex flex-col gap-2 shrink-0">
+                  <Button size="sm" variant="default" className="bg-destructive hover:bg-destructive/90 w-full" onClick={() => window.open(`https://maps.google.com/?q=${h.location.lat},${h.location.lng}`)}>
+                    <MapPin className="h-4 w-4 mr-1" /> Route
+                  </Button>
+                  <Button size="sm" variant="outline" className="border-destructive text-destructive hover:bg-destructive/10 w-full" onClick={() => window.open(`tel:${h.phone}`)}>
+                    <Phone className="h-4 w-4 mr-1" /> Call
+                  </Button>
+                </div>
               </GlassCard>
             )
           })}

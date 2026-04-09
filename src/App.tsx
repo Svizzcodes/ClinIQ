@@ -62,6 +62,7 @@ const App = () => (
                     <Route path="patient/:id" element={<PatientView />} />
                     <Route path="patients" element={<DoctorOverview />} />
                     <Route path="insights" element={<DoctorInsights />} />
+                    <Route path="upload" element={<UploadReport />} />
                   </Route>
 
                   <Route path="*" element={<NotFound />} />

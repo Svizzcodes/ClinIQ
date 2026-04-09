@@ -10,12 +10,13 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
 } from '@/components/ui/sidebar';
-import { Heart, CalendarDays, Users, Brain, LogOut } from 'lucide-react';
+import { Heart, CalendarDays, Users, Brain, LogOut, FileText } from 'lucide-react';
 
 const navItems = [
   { key: 'doctor.schedule', path: '/doctor', icon: CalendarDays, end: true },
   { key: 'doctor.patients', path: '/doctor/patients', icon: Users },
   { key: 'doctor.insights', path: '/doctor/insights', icon: Brain },
+  { key: 'patient.upload', path: '/doctor/upload', icon: FileText },
 ];
 
 function DoctorSidebar() {

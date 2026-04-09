@@ -17,22 +17,45 @@ const HospitalMap: React.FC<HospitalMapProps> = ({ hospitals, onSelectHospital }
   const [distances, setDistances] = useState<Record<string, { distanceKm: number, timeMins: number }>>({});
   const [zoom, setZoom] = useState(1);
 
+  const [errorMsg, setErrorMsg] = useState('');
+
   const handleLocateMe = () => {
-    // In a real app, use navigator.geolocation. For demo:
-    setUserLocation(mockUserLocation);
-    calculateDistances(mockUserLocation);
+    setErrorMsg('');
+    if (!navigator.geolocation) {
+      setErrorMsg('Geolocation is not supported by your browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const newLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserLocation(newLoc);
+        calculateDistances(newLoc);
+      },
+      (err) => {
+        setErrorMsg('Unable to retrieve location. Please allow permissions.');
+        console.error(err);
+      }
+    );
   };
 
-  const handleSearchPin = () => {
-    // Mock geocoding: just jitter the mock user location slightly based on pin
+  const handleSearchPin = async () => {
     if (!searchPin) return;
-    const pinVal = parseInt(searchPin) || 123456;
-    const newLoc = {
-      lat: mockUserLocation.lat + (pinVal % 100) * 0.001,
-      lng: mockUserLocation.lng + (pinVal % 50) * 0.001,
-    };
-    setUserLocation(newLoc);
-    calculateDistances(newLoc);
+    setErrorMsg('');
+    try {
+      // True Geocoding via Nominatim
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${searchPin}&countryCodes=in&format=json`);
+      const data = await res.json();
+      if (data && data.length > 0) {
+        const newLoc = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+        setUserLocation(newLoc);
+        calculateDistances(newLoc);
+      } else {
+        setErrorMsg('Could not resolve location from provided input.');
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMsg('Failed to resolve location API.');
+    }
   };
 
   const calculateDistances = (origin: {lat: number, lng: number}) => {
@@ -80,6 +103,7 @@ const HospitalMap: React.FC<HospitalMapProps> = ({ hospitals, onSelectHospital }
             <Button variant="ghost" size="sm" onClick={() => setZoom(z => Math.min(3, z + 0.2))} className="px-2 h-8">+</Button>
           </div>
         </div>
+        {errorMsg && <p className="text-xs text-destructive w-full mt-2 font-medium">{errorMsg}</p>}
       </div>
 
       <div className="flex flex-1 overflow-hidden relative">

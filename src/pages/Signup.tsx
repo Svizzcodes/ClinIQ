@@ -15,6 +15,13 @@ const Signup = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [hospital, setHospital] = useState('');
+  const [department, setDepartment] = useState('');
+  const [specialization, setSpecialization] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [pincode, setPincode] = useState('');
+  
   const { signup } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -27,7 +34,8 @@ const Signup = () => {
       toast({ title: 'Verification Required', description: 'Please complete the security verification.', variant: 'destructive' });
       return;
     }
-    signup(name, email, password, role);
+    const extraData = role === 'doctor' ? { hospital, department, specialization, phone, address, pincode } : undefined;
+    signup(name, email, password, role, extraData);
     navigate(role === 'patient' ? '/patient' : '/doctor');
   };
 
@@ -63,6 +71,38 @@ const Signup = () => {
               <Label>{t('auth.password')}</Label>
               <Input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
             </div>
+
+            {role === 'doctor' && (
+              <div className="space-y-4 p-4 bg-muted/50 rounded-xl border">
+                <h3 className="font-semibold text-sm">Professional Details</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Hospital / Clinic Name</Label>
+                    <Input value={hospital} onChange={e => setHospital(e.target.value)} required={role === 'doctor'} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Department</Label>
+                    <Input value={department} onChange={e => setDepartment(e.target.value)} required={role === 'doctor'} placeholder="e.g. Cardiology" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Specializations</Label>
+                  <Input value={specialization} onChange={e => setSpecialization(e.target.value)} required={role === 'doctor'} placeholder="e.g. Heart Surgery" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Mobile Number</Label>
+                  <Input type="tel" value={phone} onChange={e => setPhone(e.target.value)} required={role === 'doctor'} placeholder="+91 9876543210" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Street Address</Label>
+                  <Input value={address} onChange={e => setAddress(e.target.value)} required={role === 'doctor'} placeholder="123 Care Street" />
+                </div>
+                <div className="space-y-2">
+                  <Label>PIN Code</Label>
+                  <Input value={pincode} onChange={e => setPincode(e.target.value)} required={role === 'doctor'} placeholder="110001" />
+                </div>
+              </div>
+            )}
 
             <RealCaptcha onVerify={setCaptchaVerified} />
 

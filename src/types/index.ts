@@ -23,8 +23,12 @@ export interface Doctor extends User {
   hospital: string;
   experience: number;
   rating: number;
-  location: { x: number; y: number };
+  location: { lat: number; lng: number };
   availableSlots: string[];
+  consultationFee: number;
+  phone?: string;
+  address?: string;
+  pincode?: string;
 }
 
 export type ReportType = 'blood_test' | 'xray' | 'mri' | 'ct_scan' | 'urine_test' | 'ecg' | 'ultrasound';
@@ -41,6 +45,7 @@ export interface AISummary {
     explanation: string;
     meaning: string;
     nextSteps: string[];
+    precautions?: string[];
   };
   doctorView: {
     clinicalSummary: string;
