@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import LanguageToggle from '@/components/LanguageToggle';
-import ThemeToggle from '@/components/ThemeToggle';
 import GlassCard from '@/components/GlassCard';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,7 +40,6 @@ const Landing = () => {
         </div>
         <div className="flex items-center">
           <LanguageToggle />
-          <ThemeToggle />
         </div>
       </header>
 

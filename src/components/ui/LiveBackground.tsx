@@ -1,25 +1,11 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 
 /**
- * Dynamic, theme-aware live wallpaper combining an animated multi-layered
+ * Dynamic dark obsidian-emerald live wallpaper combining an animated multi-layered
  * aurora gradient backdrop with an interactive pointer-reactive constellation canvas.
  */
 const LiveBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isDark, setIsDark] = useState<boolean>(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
-
-  // Watch <html> class changes so theme toggling updates canvas & gradient immediately
-  useEffect(() => {
-    const root = document.documentElement;
-    const syncTheme = () => setIsDark(root.classList.contains('dark'));
-    syncTheme();
-
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,17 +81,11 @@ const LiveBackground: React.FC = () => {
     const initParticles = () => {
       particles = [];
       const count = Math.min(95, Math.max(35, Math.floor((canvas.width * canvas.height) / 14000)));
-      const palette = isDark
-        ? [
-            'rgba(52, 211, 153, 0.55)',
-            'rgba(45, 212, 191, 0.5)',
-            'rgba(56, 189, 248, 0.45)',
-          ]
-        : [
-            'rgba(13, 148, 136, 0.42)',
-            'rgba(5, 150, 105, 0.38)',
-            'rgba(2, 132, 199, 0.34)',
-          ];
+      const palette = [
+        'rgba(52, 211, 153, 0.55)',
+        'rgba(45, 212, 191, 0.5)',
+        'rgba(56, 189, 248, 0.45)',
+      ];
 
       for (let i = 0; i < count; i++) {
         particles.push(
@@ -127,10 +107,8 @@ const LiveBackground: React.FC = () => {
           const distSq = dx * dx + dy * dy;
 
           if (distSq < threshold) {
-            const alpha = (1 - distSq / threshold) * (isDark ? 0.22 : 0.16);
-            ctx.strokeStyle = isDark
-              ? `rgba(45, 212, 191, ${alpha})`
-              : `rgba(13, 148, 136, ${alpha})`;
+            const alpha = (1 - distSq / threshold) * 0.22;
+            ctx.strokeStyle = `rgba(45, 212, 191, ${alpha})`;
             ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.moveTo(particles[a].x, particles[a].y);
@@ -189,47 +167,39 @@ const LiveBackground: React.FC = () => {
       window.removeEventListener('mouseleave', handleMouseLeave);
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [isDark]);
+  }, []);
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden transition-colors duration-500"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden"
       style={{
-        background: isDark
-          ? 'linear-gradient(135deg, #030d0a 0%, #061c17 48%, #071923 100%)'
-          : 'linear-gradient(135deg, #f3faf7 0%, #e4f3ee 48%, #e8f1fb 100%)',
+        background: 'linear-gradient(135deg, #030d0a 0%, #061c17 48%, #071923 100%)',
       }}
     >
       {/* Dynamic luminous aurora layers */}
       <div
         className="animate-aurora-1 absolute -top-[18%] -left-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl"
         style={{
-          background: isDark
-            ? 'radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 70%)'
-            : 'radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 70%)',
+          background: 'radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 70%)',
         }}
       />
       <div
         className="animate-aurora-2 absolute -bottom-[20%] -right-[10%] w-[60vw] h-[60vw] max-w-[820px] max-h-[820px] rounded-full blur-3xl"
         style={{
-          background: isDark
-            ? 'radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0) 70%)'
-            : 'radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0) 70%)',
+          background: 'radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0) 70%)',
         }}
       />
       <div
         className="animate-pulse-soft absolute top-[35%] left-[42%] w-[40vw] h-[40vw] max-w-[560px] max-h-[560px] rounded-full blur-3xl"
         style={{
-          background: isDark
-            ? 'radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, rgba(20, 184, 166, 0) 70%)'
-            : 'radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, rgba(20, 184, 166, 0) 70%)',
+          background: 'radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, rgba(20, 184, 166, 0) 70%)',
         }}
       />
 
       {/* Subtle biomedical grid texture */}
       <div
-        className="absolute inset-0 opacity-[0.04] dark:opacity-[0.06]"
+        className="absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
             'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',

@@ -4,7 +4,6 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import GlassCard from '@/components/GlassCard';
 import HospitalMap, { HospitalWithDistance } from '@/components/maps/HospitalMap';
 import LanguageToggle from '@/components/LanguageToggle';
-import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mockHospitals } from '@/data/mockData';
@@ -71,7 +70,6 @@ const Emergency = () => {
         </Link>
         <div className="flex items-center">
           <LanguageToggle />
-          <ThemeToggle />
         </div>
       </header>
 
