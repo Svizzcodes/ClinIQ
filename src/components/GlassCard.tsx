@@ -12,8 +12,8 @@ const GlassCard = ({ children, className, hover = false, onClick }: GlassCardPro
   <div
     onClick={onClick}
     className={cn(
-      'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm transition-all duration-300',
-      hover && 'hover:shadow-lg hover:-translate-y-1 hover:border-primary/30',
+      'bg-card/85 dark:bg-card/75 backdrop-blur-xl border border-border/80 rounded-2xl p-6 shadow-sm text-card-foreground transition-all duration-300',
+      hover && 'hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-1 hover:border-primary/40',
       onClick && 'cursor-pointer',
       className
     )}

@@ -1,12 +1,25 @@
 import React, { useRef, useEffect, useState } from 'react';
 
 /**
- * A highly interactive canvas background that creates moving medical-themed
- * particles (or just elegant abstract particles) that react to mouse movements.
+ * Dynamic, theme-aware live wallpaper combining an animated multi-layered
+ * aurora gradient backdrop with an interactive pointer-reactive constellation canvas.
  */
 const LiveBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isDark, setIsDark] = useState<boolean>(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
+
+  // Watch <html> class changes so theme toggling updates canvas & gradient immediately
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setIsDark(root.classList.contains('dark'));
+    syncTheme();
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -14,17 +27,13 @@ const LiveBackground: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let particles: Particle[] = [];
-    let animationFrameId: number;
-    let mouse = { x: 0, y: 0 };
-
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initParticles();
-    };
-
-    window.addEventListener('resize', resizeCanvas);
+    let animationFrameId = 0;
+    const mouse = { x: -9999, y: -9999 };
 
     class Particle {
       x: number;
@@ -42,11 +51,11 @@ const LiveBackground: React.FC = () => {
         this.y = y;
         this.baseX = x;
         this.baseY = y;
-        this.size = Math.random() * 2 + 1; // Slightly larger for visibility
-        this.density = Math.random() * 15 + 1; // slightly more dense
+        this.size = Math.random() * 2 + 1.1;
+        this.density = Math.random() * 14 + 2;
         this.color = color;
-        this.driftX = (Math.random() - 0.5) * 0.5; // Faster gentle drift
-        this.driftY = (Math.random() - 0.5) * 0.5;
+        this.driftX = (Math.random() - 0.5) * 0.35;
+        this.driftY = (Math.random() - 0.5) * 0.35;
       }
 
       draw() {
@@ -61,68 +70,68 @@ const LiveBackground: React.FC = () => {
       update() {
         this.baseX += this.driftX;
         this.baseY += this.driftY;
-        
-        let dx = mouse.x - this.x;
-        let dy = mouse.y - this.y;
-        let distance = Math.sqrt(dx * dx + dy * dy);
-        let forceDirectionX = dx / distance;
-        let forceDirectionY = dy / distance;
-        let maxDistance = 150;
-        let force = (maxDistance - distance) / maxDistance;
-        let directionX = forceDirectionX * force * this.density * 0.8;
-        let directionY = forceDirectionY * force * this.density * 0.8;
+
+        if (this.baseX < 0) this.baseX = canvas!.width;
+        if (this.baseX > canvas!.width) this.baseX = 0;
+        if (this.baseY < 0) this.baseY = canvas!.height;
+        if (this.baseY > canvas!.height) this.baseY = 0;
+
+        const dx = mouse.x - this.x;
+        const dy = mouse.y - this.y;
+        const distance = Math.sqrt(dx * dx + dy * dy) || 1;
+        const maxDistance = 140;
 
         if (distance < maxDistance) {
-          this.x -= directionX;
-          this.y -= directionY;
+          const force = (maxDistance - distance) / maxDistance;
+          this.x -= (dx / distance) * force * this.density * 0.65;
+          this.y -= (dy / distance) * force * this.density * 0.65;
         } else {
-          if (this.x !== this.baseX) {
-            let dx = this.x - this.baseX;
-            this.x -= dx / 15; // Faster snapback than 30
-          }
-          if (this.y !== this.baseY) {
-            let dy = this.y - this.baseY;
-            this.y -= dy / 15;
-          }
+          this.x -= (this.x - this.baseX) / 18;
+          this.y -= (this.y - this.baseY) / 18;
         }
       }
     }
 
     const initParticles = () => {
       particles = [];
-      const particleCount = (canvas.width * canvas.height) / 8000;
-      // Vibrant distinct theme specific colors
-      const colors = ['rgba(16, 185, 129, 0.6)', 'rgba(14, 165, 233, 0.6)', 'rgba(99, 102, 241, 0.5)'];
-      for (let i = 0; i < particleCount; i++) {
-        let x = Math.random() * canvas.width;
-        let y = Math.random() * canvas.height;
-        let color = colors[Math.floor(Math.random() * colors.length)];
-        particles.push(new Particle(x, y, color));
-      }
-    };
+      const count = Math.min(95, Math.max(35, Math.floor((canvas.width * canvas.height) / 14000)));
+      const palette = isDark
+        ? [
+            'rgba(52, 211, 153, 0.55)',
+            'rgba(45, 212, 191, 0.5)',
+            'rgba(56, 189, 248, 0.45)',
+          ]
+        : [
+            'rgba(13, 148, 136, 0.42)',
+            'rgba(5, 150, 105, 0.38)',
+            'rgba(2, 132, 199, 0.34)',
+          ];
 
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = 0; i < particles.length; i++) {
-        particles[i].draw();
-        particles[i].update();
+      for (let i = 0; i < count; i++) {
+        particles.push(
+          new Particle(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height,
+            palette[i % palette.length]
+          )
+        );
       }
-      connect();
-      animationFrameId = requestAnimationFrame(animate);
     };
 
     const connect = () => {
-      let opacityValue = 1;
+      const threshold = 135 * 135;
       for (let a = 0; a < particles.length; a++) {
-        for (let b = a; b < particles.length; b++) {
-          let distance =
-            (particles[a].x - particles[b].x) * (particles[a].x - particles[b].x) +
-            (particles[a].y - particles[b].y) * (particles[a].y - particles[b].y);
+        for (let b = a + 1; b < particles.length; b++) {
+          const dx = particles[a].x - particles[b].x;
+          const dy = particles[a].y - particles[b].y;
+          const distSq = dx * dx + dy * dy;
 
-          if (distance < (canvas.width / 10) * (canvas.height / 10)) {
-            opacityValue = 1 - distance / 20000;
-            ctx.strokeStyle = `rgba(16, 185, 129, ${opacityValue * 0.25})`; 
-            ctx.lineWidth = 0.8;
+          if (distSq < threshold) {
+            const alpha = (1 - distSq / threshold) * (isDark ? 0.22 : 0.16);
+            ctx.strokeStyle = isDark
+              ? `rgba(45, 212, 191, ${alpha})`
+              : `rgba(13, 148, 136, ${alpha})`;
+            ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.moveTo(particles[a].x, particles[a].y);
             ctx.lineTo(particles[b].x, particles[b].y);
@@ -132,31 +141,104 @@ const LiveBackground: React.FC = () => {
       }
     };
 
-    resizeCanvas();
-    animate();
+    const renderStatic = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) p.draw();
+      connect();
+    };
+
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.update();
+        p.draw();
+      }
+      connect();
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+      if (prefersReducedMotion) renderStatic();
+    };
 
     const handleMouseMove = (e: MouseEvent) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
     };
 
+    const handleMouseLeave = () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    };
+
+    window.addEventListener('resize', resizeCanvas);
     window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseleave', handleMouseLeave);
+
+    resizeCanvas();
+    if (!prefersReducedMotion) {
+      animate();
+    }
 
     return () => {
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('mouseleave', handleMouseLeave);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [isDark]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed top-0 left-0 w-full h-full pointer-events-none -z-10"
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden transition-colors duration-500"
       style={{
-        background: 'linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%)', // Aesthetic vibrant light theme
+        background: isDark
+          ? 'linear-gradient(135deg, #030d0a 0%, #061c17 48%, #071923 100%)'
+          : 'linear-gradient(135deg, #f3faf7 0%, #e4f3ee 48%, #e8f1fb 100%)',
       }}
-    />
+    >
+      {/* Dynamic luminous aurora layers */}
+      <div
+        className="animate-aurora-1 absolute -top-[18%] -left-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 70%)'
+            : 'radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0) 70%)',
+        }}
+      />
+      <div
+        className="animate-aurora-2 absolute -bottom-[20%] -right-[10%] w-[60vw] h-[60vw] max-w-[820px] max-h-[820px] rounded-full blur-3xl"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0) 70%)'
+            : 'radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, rgba(14, 165, 233, 0) 70%)',
+        }}
+      />
+      <div
+        className="animate-pulse-soft absolute top-[35%] left-[42%] w-[40vw] h-[40vw] max-w-[560px] max-h-[560px] rounded-full blur-3xl"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, rgba(20, 184, 166, 0) 70%)'
+            : 'radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, rgba(20, 184, 166, 0) 70%)',
+        }}
+      />
+
+      {/* Subtle biomedical grid texture */}
+      <div
+        className="absolute inset-0 opacity-[0.04] dark:opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+        }}
+      />
+
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+    </div>
   );
 };
 

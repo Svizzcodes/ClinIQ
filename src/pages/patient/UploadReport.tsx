@@ -372,7 +372,7 @@ Provide 100% valid JSON only, exactly matching this structure (DO NOT WRAP IN MA
                   <span className="text-xs text-muted-foreground font-normal">Edit if OCR missed details</span>
                 </Label>
                 <textarea 
-                  className="w-full min-h-[120px] rounded-xl border border-border p-3 text-sm focus:ring-primary shadow-sm"
+                  className="w-full min-h-[120px] rounded-xl border border-border bg-background/80 text-foreground p-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring shadow-sm"
                   value={extractedText}
                   onChange={(e) => setExtractedText(e.target.value)}
                   placeholder="Doctor's notes..."
@@ -400,8 +400,8 @@ Provide 100% valid JSON only, exactly matching this structure (DO NOT WRAP IN MA
         <>
           {/* Watermark overlay inside a secure non-copiable frame */}
           <div className="relative select-none" onCopy={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()}>
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[50] opacity-30 text-center overflow-hidden">
-              <span className="text-6xl font-extrabold text-slate-400/80 uppercase rotate-[-30deg]">CONFIDENTIAL<br/>{user.name}<br/>DO NOT DISTRIBUTE</span>
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[50] opacity-25 text-center overflow-hidden">
+              <span className="text-5xl md:text-6xl font-extrabold text-foreground uppercase rotate-[-24deg]">CONFIDENTIAL<br/>{user.name}<br/>DO NOT DISTRIBUTE</span>
             </div>
 
             {result.isDuplicate && (

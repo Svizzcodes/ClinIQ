@@ -93,15 +93,15 @@ export const RealCaptcha: React.FC<RealCaptchaProps> = ({ onVerify }) => {
 
   if (isVerified) {
     return (
-      <div className="flex items-center justify-center p-4 glass rounded bg-emerald-50 border border-emerald-200">
-        <CheckCircle2 className="w-5 h-5 text-emerald-600 mr-2" />
-        <span className="font-semibold text-emerald-800">Verification Complete</span>
+      <div className="flex items-center justify-center p-4 rounded-xl bg-cliniq-success/15 border border-cliniq-success/30 text-foreground">
+        <CheckCircle2 className="w-5 h-5 text-cliniq-success mr-2" />
+        <span className="font-semibold text-sm">Verification Complete</span>
       </div>
     );
   }
 
   return (
-    <div className="p-4 glass rounded-xl border border-white/30 shadow-md">
+    <div className="p-4 rounded-xl bg-muted/40 border border-border shadow-sm">
        <div className="flex items-center justify-between mb-3 text-foreground">
         <div className="flex items-center gap-2">
            <Shield className="w-5 h-5 text-primary" />
@@ -110,7 +110,7 @@ export const RealCaptcha: React.FC<RealCaptchaProps> = ({ onVerify }) => {
       </div>
       
       <div className="flex flex-col items-center gap-3 mb-2">
-        <div className="relative overflow-hidden rounded border border-slate-300 w-full flex justify-center bg-white p-2">
+        <div className="relative overflow-hidden rounded-lg border border-border w-full flex justify-center bg-white/95 p-2">
           <canvas ref={canvasRef} width={200} height={60} className="rounded" />
         </div>
         <div className="flex gap-2 w-full">
@@ -118,14 +118,14 @@ export const RealCaptcha: React.FC<RealCaptchaProps> = ({ onVerify }) => {
              placeholder="Type the text you see..." 
              value={userInput} 
              onChange={(e) => { setUserInput(e.target.value); setError(false); }}
-             className={`flex-1 glass ${error ? 'border-red-500 bg-red-50' : ''}`}
+             className={`flex-1 bg-background/80 ${error ? 'border-destructive bg-destructive/10' : ''}`}
              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleVerify(); } }}
            />
            <Button variant="outline" type="button" onClick={generateCaptcha} className="px-3" title="Reload CAPTCHA">
-             <RefreshCw className="w-4 h-4 text-slate-600" />
+             <RefreshCw className="w-4 h-4 text-foreground" />
            </Button>
         </div>
-        {error && <p className="text-xs text-red-500 font-medium self-start">Incorrect verification. Please try again.</p>}
+        {error && <p className="text-xs text-destructive font-medium self-start">Incorrect verification. Please try again.</p>}
       </div>
       
       <Button type="button" variant="secondary" onClick={handleVerify} className="w-full font-bold tracking-wide mt-2">

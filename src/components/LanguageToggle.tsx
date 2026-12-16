@@ -41,8 +41,8 @@ const LanguageToggle = () => {
 
   return (
     <Select value={language} onValueChange={(v) => setLanguage(v as Language)}>
-      <SelectTrigger className="w-[170px] glass border-white/40">
-        <Globe className="h-4 w-4 mr-1" />
+      <SelectTrigger className="w-[175px] glass border-border/80 text-foreground">
+        <Globe className="h-4 w-4 mr-1.5 text-primary shrink-0" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

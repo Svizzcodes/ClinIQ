@@ -80,9 +80,9 @@ const DoctorOverview = () => {
         
         {/* Full Interactive Calendar Base */}
         <div className="lg:col-span-3">
-          <GlassCard className="p-0 overflow-hidden bg-white dark:bg-slate-900 border border-border shadow-xl">
-            <div className="bg-slate-50 dark:bg-slate-950 border-b border-border px-6 py-4 flex items-center justify-between">
-               <h2 className="text-2xl font-bold flex items-center gap-2">
+          <GlassCard className="p-0 overflow-hidden shadow-xl">
+            <div className="bg-muted/50 border-b border-border px-6 py-4 flex items-center justify-between">
+               <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                  <CalendarDays className="text-primary w-6 h-6" />
                  {selectedDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
                </h2>
@@ -92,14 +92,14 @@ const DoctorOverview = () => {
                  <Button variant="outline" size="sm" onClick={() => setSelectedDate(new Date(currentYear, currentMonth + 1, 1))}>Next</Button>
                </div>
             </div>
-            <div className="grid grid-cols-7 gap-px bg-slate-200 dark:bg-slate-800">
+            <div className="grid grid-cols-7 gap-px bg-border">
                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                 <div key={day} className="bg-slate-50 dark:bg-slate-950 p-2 text-center text-sm font-semibold text-muted-foreground">
+                 <div key={day} className="bg-muted/60 p-2 text-center text-sm font-semibold text-muted-foreground">
                    {day}
                  </div>
                ))}
                {calendarDays.map((date, idx) => {
-                 if (!date) return <div key={idx} className="bg-white dark:bg-slate-900 min-h-[120px] opacity-20"></div>;
+                 if (!date) return <div key={idx} className="bg-card/50 min-h-[120px] opacity-40"></div>;
                  
                  const dtString = date.toISOString().split('T')[0];
                  const isToday = dtString === today.toISOString().split('T')[0];
@@ -111,11 +111,11 @@ const DoctorOverview = () => {
                      key={idx} 
                      onClick={() => setSelectedDate(date)}
                      className={`min-h-[120px] p-3 transition-colors cursor-pointer flex flex-col items-start 
-                       ${isSelected ? 'bg-primary/10 border-2 border-primary z-10' : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800'}
+                       ${isSelected ? 'bg-primary/15 border-2 border-primary z-10' : 'bg-card/85 hover:bg-muted/60'}
                      `}
                    >
                      <span className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-bold mb-2
-                       ${isToday ? 'bg-primary text-primary-foreground' : 'text-slate-600 dark:text-slate-300'}
+                       ${isToday ? 'bg-primary text-primary-foreground' : 'text-foreground'}
                      `}>
                        {date.getDate()}
                      </span>
@@ -134,20 +134,20 @@ const DoctorOverview = () => {
 
         {/* Schedule View Details */}
         <div className="lg:col-span-3">
-          <GlassCard className="bg-white dark:bg-slate-900 shadow-xl border border-border">
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-border">
-              <h2 className="text-2xl font-bold flex items-center gap-2">
+          <GlassCard className="shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
+              <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                 <Clock className="w-6 h-6 text-primary" /> Daily Schedule Stream
               </h2>
-              <p className="text-lg font-bold text-muted-foreground border border-border px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-950">
+              <p className="text-base font-bold text-muted-foreground border border-border px-4 py-2 rounded-xl bg-muted/50">
                 {selectedDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
               </p>
             </div>
             
             <div className="space-y-4">
               {selectedDayAppts.length === 0 && (
-                <div className="text-center py-16 rounded-2xl border border-dashed border-border bg-slate-50 dark:bg-slate-950">
-                  <CalendarDays className="w-12 h-12 text-slate-400 mx-auto mb-3 opacity-50" />
+                <div className="text-center py-16 rounded-2xl border border-dashed border-border bg-muted/30">
+                  <CalendarDays className="w-12 h-12 text-muted-foreground mx-auto mb-3 opacity-60" />
                   <p className="text-lg text-muted-foreground font-medium">No appointments scheduled for this date.</p>
                 </div>
               )}
@@ -156,23 +156,23 @@ const DoctorOverview = () => {
                 return (
                   <div key={a.id} className="relative pl-8 py-2">
                     <div className="absolute left-[15px] top-4 bottom-[-20px] w-0.5 bg-border"></div>
-                    <div className="absolute left-1.5 top-3 w-7 h-7 rounded-full bg-white dark:bg-slate-900 border-4 border-primary z-10 flex items-center justify-center"></div>
+                    <div className="absolute left-1.5 top-3 w-7 h-7 rounded-full bg-card border-4 border-primary z-10 flex items-center justify-center"></div>
                     
-                    <div className="flex flex-col xl:flex-row xl:items-center justify-between p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 shadow-sm border border-border gap-4">
+                    <div className="flex flex-col xl:flex-row xl:items-center justify-between p-5 rounded-2xl bg-muted/40 shadow-sm border border-border gap-4">
                       <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
+                        <div className="flex flex-wrap items-center gap-3 mb-2">
                           <span className="font-black text-xl text-primary bg-primary/10 px-3 py-1 rounded-lg">{a.time}</span>
                           <span className="font-bold text-xl text-foreground">{pat?.name || 'Patient Unknown'}</span>
-                          <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-border uppercase">Q-Pos: {index + 1}</Badge>
+                          <Badge variant="outline" className="text-cliniq-success border-cliniq-success/40 uppercase">Q-Pos: {index + 1}</Badge>
                         </div>
-                        <p className="text-sm text-foreground/80 font-medium pl-1">{a.reason}</p>
+                        <p className="text-sm text-muted-foreground font-medium pl-1">{a.reason}</p>
                       </div>
                       
                       <div className="flex flex-col gap-3 min-w-[240px]">
-                        <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-border bg-white dark:bg-slate-900">
+                        <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-border bg-card/80">
                           <div className="flex items-center gap-1.5 px-1">
-                            <Bell className="w-4 h-4 text-orange-500" />
-                            <span className="text-xs font-bold uppercase text-orange-600 dark:text-orange-400 tracking-wider">Delay</span>
+                            <Bell className="w-4 h-4 text-cliniq-warning" />
+                            <span className="text-xs font-bold uppercase text-cliniq-warning tracking-wider">Delay</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <Input 

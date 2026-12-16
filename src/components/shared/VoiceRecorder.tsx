@@ -60,14 +60,14 @@ export const VoiceRecorder: React.FC<{
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 text-white relative overflow-hidden">
+    <div className="glass border border-border rounded-2xl p-6 text-foreground relative overflow-hidden">
       {/* Background visualizer aesthetic */}
       {isRecording && (
         <div className="absolute inset-0 flex items-center justify-center opacity-20 pointer-events-none gap-1">
            {Array.from({length: 20}).map((_, i) => (
              <div 
                key={i} 
-               className="w-2 bg-emerald-500 rounded-full animate-pulse" 
+               className="w-2 bg-primary rounded-full animate-pulse" 
                style={{ 
                  height: `${Math.max(10, Math.random() * 100)}%`, 
                  animationDuration: `${0.2 + Math.random()}s` 
@@ -80,16 +80,16 @@ export const VoiceRecorder: React.FC<{
       <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className={`w-14 h-14 rounded-full flex items-center justify-center transition-all ${
-            isRecording ? 'bg-red-500/20 text-red-500 animate-pulse' : 'bg-slate-800 text-slate-400'
+            isRecording ? 'bg-destructive/20 text-destructive animate-pulse' : 'bg-primary/15 text-primary'
           }`}>
             <FileAudio className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="font-semibold text-lg flex items-center gap-2">
+            <h3 className="font-semibold text-lg flex items-center gap-2 text-foreground">
               ClinIQ AI Scribe
-              {isProcessing && <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />}
+              {isProcessing && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
             </h3>
-            <p className="text-slate-400 text-sm">
+            <p className="text-muted-foreground text-sm">
               {isProcessing ? 'Generating Clinical & Patient Summaries...' : 
                isRecording ? `Recording... ${formatTime(recordingSeconds)}` : 
                'Record patient interaction for auto-summaries'}
@@ -101,11 +101,8 @@ export const VoiceRecorder: React.FC<{
           onClick={handleToggleRecording} 
           disabled={isProcessing}
           size="lg"
-          className={`font-semibold min-w-[140px] shadow-lg ${
-            isRecording 
-              ? 'bg-red-500 hover:bg-red-600 text-white' 
-              : 'bg-emerald-500 hover:bg-emerald-600 text-slate-950'
-          }`}
+          variant={isRecording ? 'destructive' : 'default'}
+          className="font-semibold min-w-[150px] shadow-md"
         >
           {isRecording ? (
              <><Square className="w-4 h-4 mr-2 fill-current" /> Stop Recording</>
@@ -116,7 +113,7 @@ export const VoiceRecorder: React.FC<{
       </div>
       
       {isProcessing && (
-        <div className="mt-4 bg-slate-800 rounded-lg p-3 flex gap-4 text-xs font-mono text-emerald-400 animate-pulse">
+        <div className="mt-4 bg-muted/70 border border-border rounded-lg p-3 flex flex-wrap gap-4 text-xs font-mono text-primary animate-pulse">
            <span className="flex items-center"><Sparkles className="w-3 h-3 mr-1" /> Analyzing Speech...</span>
            <span className="flex items-center"><Sparkles className="w-3 h-3 mr-1" /> Generating Clinical Notes...</span>
            <span className="flex items-center"><Sparkles className="w-3 h-3 mr-1" /> Generating Layman Summary...</span>

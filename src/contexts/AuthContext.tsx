@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { User, Patient, Doctor, UserRole } from '@/types';
 import { mockPatients, mockDoctors } from '@/data/mockData';
 
@@ -17,14 +17,15 @@ const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const stored = localStorage.getItem('cliniq_user');
-    if (stored) {
-      try { setUser(JSON.parse(stored)); } catch { localStorage.removeItem('cliniq_user'); }
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const stored = localStorage.getItem('cliniq_user');
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      localStorage.removeItem('cliniq_user');
+      return null;
     }
-  }, []);
+  });
 
   const login = (email: string, _password: string): boolean => {
     const patient = mockPatients.find(p => p.email === email);

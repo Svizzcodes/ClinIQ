@@ -117,7 +117,7 @@ const PatientView = () => {
             <h2 className="text-lg font-semibold mb-3 flex items-center gap-2"><User className="w-5 h-5" /> Active Follow-Ups</h2>
             <div className="space-y-2 mb-4">
               {combinedFollowUps.map(f => (
-                <div key={f.id} className="flex items-center justify-between bg-slate-50 dark:bg-slate-900 shadow-sm p-2 rounded-xl text-sm border border-border">
+                <div key={f.id} className="flex items-center justify-between bg-muted/50 shadow-sm p-2.5 rounded-xl text-sm border border-border">
                   <div className="flex items-center gap-2">
                     <input type="checkbox" checked={f.completed} onChange={() => toggleFollowUp(f.id)} className="rounded" />
                     <span className={f.completed ? 'line-through opacity-50' : ''}>{f.message}</span>
@@ -128,7 +128,7 @@ const PatientView = () => {
               {combinedFollowUps.length === 0 && <p className="text-xs text-muted-foreground italic">No active follow ups.</p>}
             </div>
             <div className="flex gap-2">
-              <Input placeholder="New follow up task..." value={newFollowUp} onChange={(e) => setNewFollowUp(e.target.value)} className="bg-white dark:bg-slate-900 border-border h-8 text-sm" />
+              <Input placeholder="New follow up task..." value={newFollowUp} onChange={(e) => setNewFollowUp(e.target.value)} className="bg-background/80 border-border h-8 text-sm" />
               <Button size="sm" onClick={handleAddFollowUp} className="h-8">Add</Button>
             </div>
           </GlassCard>
@@ -159,7 +159,7 @@ const PatientView = () => {
 
       {/* Render Full-Screen Summary Overlay when triggered */}
       {showSummary && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 overflow-y-auto p-4 md:p-10 flex items-start justify-center">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 overflow-y-auto p-4 md:p-10 flex items-start justify-center">
           <div className="w-full max-w-4xl animate-in slide-in-from-bottom-8">
             <VisitSummaryReport
               bill={activeBill}
@@ -177,7 +177,7 @@ const PatientView = () => {
 
       {/* Render Active Medical Report Detail */}
       {activeReport && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 overflow-y-auto p-4 md:p-10 flex items-start justify-center">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 overflow-y-auto p-4 md:p-10 flex items-start justify-center">
           <div className="w-full max-w-4xl bg-card text-card-foreground rounded-2xl shadow-xl border overflow-hidden animate-in slide-in-from-bottom-8 p-6 mt-10">
              <div className="flex justify-between items-center mb-6">
                <h2 className="text-2xl font-bold">{activeReport.title}</h2>

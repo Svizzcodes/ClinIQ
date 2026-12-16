@@ -48,15 +48,25 @@ const FindDoctor = () => {
         {t('patient.findDoctor')}
       </h1>
 
-      <HospitalMap 
-        hospitals={mockHospitals} 
-        onSelectHospital={(h) => setSelectedHospital(h)} 
-      />
+      <div className="h-[480px]">
+        <HospitalMap
+          hospitals={mockHospitals}
+          selectedHospitalId={selectedHospital?.id}
+          onSelectHospital={(h) => setSelectedHospital(h)}
+          autoLocate={true}
+          fetchLiveNearby={false}
+        />
+      </div>
 
       {selectedHospital && (
-        <h2 className="text-xl font-semibold mt-8 mb-4">
-          Doctors at {selectedHospital.name}
-        </h2>
+        <div className="flex items-center justify-between mt-8 mb-4">
+          <h2 className="text-xl font-semibold text-foreground">
+            Doctors at {selectedHospital.name}
+          </h2>
+          <Button variant="outline" size="sm" onClick={() => setSelectedHospital(null)}>
+            Show All Hospitals
+          </Button>
+        </div>
       )}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -69,7 +79,8 @@ const FindDoctor = () => {
               <p className="text-sm text-muted-foreground">{doc.specialization}</p>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Badge variant="outline">{doc.department}</Badge>
-                <span className="flex items-center gap-1"><Star className="h-3 w-3 text-cliniq-warning" />{doc.rating}</span>
+                <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-cliniq-warning" />{doc.rating}</span>
+                <span className="ml-auto font-semibold text-primary">₹{doc.consultationFee}</span>
               </div>
               <p className="text-xs text-muted-foreground">🏥 {doc.hospital} • {doc.experience}y exp</p>
               <Button size="sm" className="w-full mt-2" onClick={(e) => { e.stopPropagation(); setBookingDoctor(doc); }}>

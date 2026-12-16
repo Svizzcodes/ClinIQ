@@ -42,7 +42,7 @@ const QueueAlert: React.FC = () => {
             <span className="flex items-center text-orange-600 font-medium">
               <Navigation className="w-3 h-3 mr-1" /> Estimated Travel: {distMins + buffer} mins
             </span>
-            <span className="flex items-center text-slate-500">
+            <span className="flex items-center text-muted-foreground">
               <Clock className="w-3 h-3 mr-1" /> Please depart now.
             </span>
           </div>
