@@ -134,8 +134,8 @@ const HospitalMap: React.FC<HospitalMapProps> = ({
       const query = `[out:json][timeout:8];(node["amenity"~"hospital|clinic"](around:5000,${origin.lat},${origin.lng});way["amenity"~"hospital|clinic"](around:5000,${origin.lat},${origin.lng});node["healthcare"~"hospital|clinic"](around:5000,${origin.lat},${origin.lng}););out center 20;`;
 
       const endpoints = [
-        'https://overpass-api.de/api/interpreter',
         'https://overpass.kumi.systems/api/interpreter',
+        'https://overpass-api.de/api/interpreter',
       ];
 
       let osmHospitals: HospitalWithDistance[] = [];
